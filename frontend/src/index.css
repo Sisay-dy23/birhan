@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Birhan (ብርሃን) design tokens — single source of truth for the palette. */
+:root {
+  /* Primary: deep navy */
+  --birhan-50: 240 244 248;
+  --birhan-100: 217 226 236;
+  --birhan-200: 188 204 220;
+  --birhan-300: 159 179 200;
+  --birhan-400: 98 125 152;
+  --birhan-500: 72 101 129;
+  --birhan-600: 51 78 104;
+  --birhan-700: 36 59 83;
+  --birhan-800: 16 42 67;
+  --birhan-900: 12 31 50;
+  --birhan-950: 8 21 35;
+
+  /* Secondary: warm gold */
+  --gold-50: 253 248 236;
+  --gold-100: 250 237 203;
+  --gold-200: 245 219 157;
+  --gold-300: 239 200 110;
+  --gold-400: 232 184 74;
+  --gold-500: 217 166 58;
+  --gold-600: 181 131 42;
+  --gold-700: 140 99 31;
+  --gold-800: 99 68 23;
+  --gold-900: 61 42 14;
+
+  /* Accent: teal */
+  --teal-50: 234 247 245;
+  --teal-100: 208 239 234;
+  --teal-200: 164 223 214;
+  --teal-300: 111 201 188;
+  --teal-400: 69 179 164;
+  --teal-500: 42 157 143;
+  --teal-600: 34 126 115;
+  --teal-700: 27 98 90;
+  --teal-800: 21 75 69;
+  --teal-900: 15 53 49;
+
+  --canvas: 244 247 250;
+  --ink: 37 55 70;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--canvas));
+  color: rgb(var(--ink));
+  @apply antialiased;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Ethiopic', sans-serif;
+}
+
+::selection {
+  background: rgb(var(--gold-200));
+  color: rgb(var(--birhan-900));
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink shadow-sm outline-none transition placeholder:text-slate-400 focus:border-birhan-500 focus:ring-2 focus:ring-birhan-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-birhan-800 text-white shadow-sm hover:bg-birhan-900 focus-visible:ring-birhan-400;
+  }
+  .btn-gold {
+    @apply btn bg-gold-400 text-birhan-900 shadow-sm hover:bg-gold-300 focus-visible:ring-gold-300;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:border-birhan-300 hover:bg-slate-50 focus-visible:ring-birhan-200;
+  }
+  .btn-danger {
+    @apply btn bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-300;
+  }
+  .card {
+    @apply animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card;
+  }
+  .table-wrap {
+    @apply overflow-auto rounded-xl border border-slate-100;
+  }
+  .th {
+    @apply whitespace-nowrap pb-2 pr-3 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .link {
+    @apply font-semibold text-birhan-700 hover:text-birhan-900 hover:underline;
+  }
+}

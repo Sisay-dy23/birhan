@@ -1,0 +1,25 @@
+{
+  "trained_at": "2026-12-16T11:35:55.014497+00:00",
+  "data_disclaimer": "All models trained on synthetic data for prototype validation only.",
+  "credit": {
+    "roc_auc": 0.7524,
+    "pr_auc": 0.4501,
+    "brier": 0.1357,
+    "precision_at_50": 0.5952,
+    "recall_at_50": 0.1689,
+    "base_rate": 0.1973
+  },
+  "delay": {
+    "roc_auc": 0.7221,
+    "pr_auc": 0.5641,
+    "brier": 0.1754,
+    "precision_at_45": 0.5909,
+    "recall_at_45": 0.3578,
+    "base_rate": 0.2907
+  },
+  "versions": {
+    "credit": "birhan-credit-20261216",
+    "delay": "birhan-delay-20261216",
+    "anomaly": "birhan-anomaly-20261216"
+  }
+}

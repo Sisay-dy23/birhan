@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Birhan Website Guide</title>
+<style>
+  :root { --teal:#0f766e; --dark:#0f172a; --muted:#64748b; --bg:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#e2e8f0; color:var(--dark); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.6; }
+  .page { max-width: 960px; margin: 24px auto; background:#fff; border-radius:18px; padding: 48px 54px; box-shadow: 0 10px 30px rgba(15,23,42,.08); }
+  h1 { font-size: 34px; line-height:1.15; margin: 0 0 8px; letter-spacing:-.02em; }
+  h2 { font-size: 23px; margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid #e2e8f0; }
+  h3 { font-size: 17px; margin: 20px 0 6px; }
+  p, li { font-size: 15.5px; color:#334155; }
+  .kicker { text-transform: uppercase; letter-spacing:.12em; font-size:12px; font-weight:800; color:var(--teal); }
+  .lead { font-size: 18px; color:#475569; }
+  .box { background: var(--bg); border-left: 5px solid var(--teal); padding: 14px 18px; border-radius: 10px; margin: 16px 0; }
+  .warn { background:#fffbeb; border-left: 5px solid #f59e0b; padding: 14px 18px; border-radius: 10px; margin: 16px 0; font-size: 14px; color:#78350f; }
+  table { width:100%; border-collapse: collapse; margin: 12px 0 18px; }
+  th, td { text-align:left; padding: 9px 8px; border-bottom: 1px solid #e2e8f0; font-size: 14.5px; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing:.06em; color: var(--muted); background: var(--bg); }
+  code { background:#f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding: 16px 18px; border-radius: 12px; overflow-x:auto; font-size: 13px; line-height:1.5; }
+  .toc { display:flex; flex-wrap:wrap; gap:8px; margin: 18px 0 6px; }
+  .toc a { text-decoration:none; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:5px 11px; border-radius:999px; font-size:13px; font-weight:600; }
+  .metric { display:inline-block; background:#f0fdfa; border:1px solid #99f6e4; color:#115e59; border-radius:12px; padding:10px 14px; margin:4px 6px 4px 0; font-size:14px; }
+  .metric strong { font-size:20px; display:block; color:#0f766e; }
+  @media print { body { background:#fff; } .page { margin:0; box-shadow:none; border-radius:0; padding: 24px 30px; max-width:none; } h2 { page-break-after: avoid; } table, pre, .box, .warn { page-break-inside: avoid; } }
+  @media (max-width: 700px) { .page { margin:0; border-radius:0; padding: 26px 20px; } h1 { font-size:28px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">DBE KAMA Cohort 1 · Prototype Guide</div>
+  <h1>Birhan Website Guide</h1>
+  <p class="lead"><strong>Birhan (ብርሃን, “light”)</strong> — an integrated SME financing intelligence platform for Ethiopia.</p>
+
+  <p>This guide explains in plain language why the website was created, what problem it solves, who it serves, and how it works.</p>
+
+  <div class="toc">
+    <a href="#why">Why Birhan exists</a>
+    <a href="#problems">Problems it solves</a>
+    <a href="#who">Who it serves</a>
+    <a href="#how">How it works</a>
+    <a href="#real">Real vs demo data</a>
+    <a href="#open">How to open and demo</a>
+    <a href="#pitch">Short pitch</a>
+  </div>
+
+  <h2 id="why">1. Why Birhan was created</h2>
+  <p>Birhan was created for the <strong>Development Bank of Ethiopia (DBE) KAMA Cohort 1</strong> challenge. DBE’s published challenge brief, <em>“Appraisals on current evidence”</em>, describes a financing system that depends heavily on collateral:</p>
+  <p>
+    <span class="metric"><strong>94 / 100</strong>loans require collateral</span>
+    <span class="metric"><strong>42.8%</strong>of small firms cite collateral as a barrier</span>
+    <span class="metric"><strong>91,615</strong>collateral-registry notices</span>
+  </p>
+  <p style="font-size:13px;color:#64748b">Source: Development Bank of Ethiopia KAMA challenge page — apply.kama.et/enterprises/development-bank-of-ethiopia.</p>
+  <p>The problem is not that collateral is useless. It is that many viable Ethiopian businesses have real customers, real cash flow and real ability to repay, but cannot provide the collateral or formal records the system expects. At the same time, banks spend weeks collecting documents and monitoring projects manually.</p>
+  <p>Birhan connects the evidence a business already has — revenue, expenses, mobile-money or bank records, licences, project reports, receipts and photos — into one system for faster, fairer credit assessment, easier access to suitable financing, and continuous project monitoring.</p>
+
+  <h2 id="problems">2. What problem it solves</h2>
+  <h3>Challenge A — Smarter SME credit assessment</h3>
+  <p>Many SMEs have limited formal financial records, no long credit history and little collateral. Birhan analyses monthly cash flow, revenue stability, expenses, existing debt and repayment capacity; treats Fayda and digital-payment signals as optional confidence boosters rather than mandatory gates; produces an <strong>explainable credit score</strong> with risk band, probability of default and affordability (DSCR); and keeps a human credit officer in charge of the final decision, with overrides recorded and audited.</p>
+
+  <h3>Challenge B — Intelligent project monitoring</h3>
+  <p>After approval, banks need to know whether the project is actually progressing and whether money is being used properly. Birhan turns approved applications into monitored projects with milestones and budgets, allows borrowers to submit progress reports with photos, receipts and GPS-tagged evidence, detects duplicate files and date/location inconsistencies, screens expenses for duplicate invoices and unusual amounts, scores project delay risk, and raises early-warning alerts.</p>
+
+  <h3>Challenge C — Digital financing access</h3>
+  <p>Many business owners do not know which financing products exist or why applications fail. Birhan provides a mobile-friendly marketplace with match scores, reasons and gaps before applying; online applications and tracking; assisted registration; and English/Amharic navigation labels in the prototype.</p>
+
+  <h2 id="who">3. Who the website serves</h2>
+  <table>
+    <tr><th>User group</th><th>What they use Birhan for</th></tr>
+    <tr><td><strong>SME owners / entrepreneurs</strong></td><td>Register their business, record financials, check credit readiness, find financing, apply, track applications, submit project reports and evidence</td></tr>
+    <tr><td><strong>Credit officers</strong></td><td>Review assessments, inspect factors and affordability, approve, decline, refer or set conditions, convert approved applications into projects</td></tr>
+    <tr><td><strong>Monitoring officers</strong></td><td>Track project progress, verify evidence, review risk alerts and repayment schedules</td></tr>
+    <tr><td><strong>FI partners</strong></td><td>See and manage applications for their own institution’s financing programmes</td></tr>
+    <tr><td><strong>Administrators</strong></td><td>Manage staff accounts and roles, review the audit trail, inspect system settings and export reports</td></tr>
+  </table>
+  <p><strong>Target beneficiaries:</strong> women-owned enterprises, youth-owned enterprises, informal and semi-formal businesses, businesses with little or no collateral, and enterprises outside Addis Ababa.</p>
+
+  <h3>How many people does it address?</h3>
+  <p>The exact number of Ethiopian SMEs that could eventually use Birhan is <strong>not estimated in this project</strong>, because that requires an official national baseline. For a pitch, use the latest official census, NBE or World Bank/IFC figures and cite them properly.</p>
+  <ul>
+    <li><strong>Potential reach:</strong> every SME and entrepreneur in Ethiopia seeking financing, plus loan and monitoring officers at DBE and partner institutions.</li>
+    <li><strong>Projected pilot target (not yet measured):</strong> 300–500 SMEs registered in the first 12 months, at least 40% women-owned, 30% youth-owned and 50% outside Addis Ababa.</li>
+    <li><strong>Indirect beneficiaries:</strong> employees, suppliers, farmers, cooperatives and communities connected to financed SMEs.</li>
+  </ul>
+  <div class="warn"><strong>All prototype data is synthetic.</strong> The demo contains 67 business profiles, sample applications, projects, alerts and assessments — clearly labelled as demonstration data. The pilot targets above are projections, not achieved outcomes.</div>
+
+  <h2 id="how">4. How the website works</h2>
+  <div class="box"><strong>Lifecycle:</strong> SME registration → business verification → credit assessment → financing matching &amp; application → project approval → monitoring → early-warning alerts → repayment tracking → performance analysis.</div>
+
+  <h3>Landing page</h3>
+  <p>Explains the three challenges, how the lifecycle connects, who benefits and the honest data notice. From here you can <strong>Sign in</strong> or <strong>Get started</strong> to register a business.</p>
+
+  <h3>SME portal</h3>
+  <ol>
+    <li><strong>Dashboard</strong> — credit score, verification status, applications, projects, cash-flow chart, alerts and repayment schedule.</li>
+    <li><strong>My business</strong> — business details, sector, region, licence/TIN, Fayda link, collateral, existing debt, digital-payment share and consent.</li>
+    <li><strong>Monthly financial records</strong> — revenue, operating expenses, loan repayments, cash balance and digital inflow (minimum 3 months, ideally 12).</li>
+    <li><strong>Credit assessment</strong> — choose amount, tenor, purpose and rate; see score, risk band, affordability, data-quality notes and factor explanations.</li>
+    <li><strong>Financing marketplace</strong> — matched opportunities with match %, reasons, gaps and requirements; apply online.</li>
+    <li><strong>Applications</strong> — status, timeline, decision notes, information requests, resubmit or withdraw.</li>
+    <li><strong>Projects</strong> — submit progress reports, upload evidence (photos, receipts, PDFs), record expenses and view repayments.</li>
+    <li><strong>Alerts</strong> — view and acknowledge project alerts.</li>
+  </ol>
+
+  <h3>Credit officer workflow</h3>
+  <ol>
+    <li>Open <strong>Businesses</strong> to search and filter SME profiles and verification details.</li>
+    <li>Open <strong>Credit assessment</strong> to run or view an assessment.</li>
+    <li>Review score, band, PD, top risk-increasing/reducing factors, affordability (DSCR), collateral coverage and data quality.</li>
+    <li>Record a decision: approve, approve with conditions, decline or refer, with a required note.</li>
+    <li>In <strong>Applications</strong>, move applications through review, request information, approve/decline, and convert approved applications into monitored projects.</li>
+  </ol>
+
+  <h3>Monitoring officer workflow</h3>
+  <ol>
+    <li>Open <strong>Projects</strong> to see risk level and delay risk for each project.</li>
+    <li>Inspect budget, disbursement, actual vs expected progress, spend, risk factors, milestones, reports, evidence, flagged expenses, alerts and repayments.</li>
+    <li>Verify or return milestones; verify or flag evidence; acknowledge, resolve or dismiss alerts with notes; record repayments; update project status.</li>
+  </ol>
+
+  <h3>Administrator workflow</h3>
+  <p>Create staff accounts and change roles, enable/disable accounts, view the audit trail, inspect system and data-protection settings, open model cards and impact indicators, and download CSV exports.</p>
+
+  <h3>Reports &amp; model transparency</h3>
+  <p>Shows live synthetic-demo indicators (businesses reached, applications, approvals, monitoring stats, alerts), credit and delay model cards with metrics/coefficients/importances, and CSV exports. Every metric is labelled as synthetic-data demonstration only.</p>
+
+  <h2 id="real">5. What is real and what is demonstration data</h2>
+  <table>
+    <tr><th>Real and working</th><th>Demonstration only</th></tr>
+    <tr>
+      <td>All workflows described in this guide; authentication, role-based access and audit logging; database schema for the whole lifecycle; credit, delay-risk and expense-anomaly logic; evidence hashing, duplicate detection and verification; CSV exports and reports.</td>
+      <td>Every business, financial record, application, project, alert, expense and evidence file; machine-learning models trained on synthetic data (credit ROC-AUC ≈ 0.75, delay ROC-AUC ≈ 0.72 are synthetic metrics only); illustrative products and rates; no live bank, mobile-money, credit-bureau or Fayda connection.</td>
+    </tr>
+  </table>
+
+  <h2 id="open">6. How to open and use the website</h2>
+  <p><strong>If the servers are running:</strong> website <code>http://127.0.0.1:5173</code> · API docs <code>http://127.0.0.1:8000/docs</code></p>
+  <h3>Start from scratch</h3>
+  <pre># Backend
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python -m app.seed
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev</pre>
+  <h3>Demo accounts — password for all: <code>Birhan@2026</code></h3>
+  <table>
+    <tr><th>Role</th><th>Email</th></tr>
+    <tr><td>SME owner</td><td><code>selam@birhan.et</code></td></tr>
+    <tr><td>SME owner (pending verification)</td><td><code>tigist@birhan.et</code></td></tr>
+    <tr><td>Credit officer</td><td><code>credit@birhan.et</code></td></tr>
+    <tr><td>Monitoring officer</td><td><code>monitoring@birhan.et</code></td></tr>
+    <tr><td>FI partner</td><td><code>fi@birhan.et</code></td></tr>
+    <tr><td>Administrator</td><td><code>admin@birhan.et</code></td></tr>
+  </table>
+  <p><strong>Suggested demo path:</strong> sign in as <code>selam@birhan.et</code> → view dashboard, financials and score explanation; sign in as <code>credit@birhan.et</code> → review assessment and application; sign in as <code>monitoring@birhan.et</code> → open a project, inspect risk/alerts and verify evidence; sign in as <code>admin@birhan.et</code> → audit trail, model cards, impact page and exports.</p>
+
+  <h2 id="pitch">7. Short version for a pitch</h2>
+  <div class="box">Birhan is an integrated SME financing intelligence platform built for DBE KAMA Cohort 1. It addresses Ethiopia’s collateral-centric lending problem by turning everyday business evidence — cash flow, digital payments, project reports, receipts and field photos — into faster, explainable credit assessments and continuous project monitoring. It serves SME owners, credit officers, monitoring officers, partner institutions and administrators, with a focus on women-owned, youth-owned, informal and regional businesses. All prototype data is synthetic; real-world validation with DBE is the next step.</div>
+</div>
+</body>
+</html>

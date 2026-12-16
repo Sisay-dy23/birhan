@@ -1,0 +1,10 @@
+{
+  "version": "birhan-anomaly-20261216",
+  "trained_at": "2026-12-16T11:35:54.999170+00:00",
+  "data": {
+    "source": "SYNTHETIC unlabelled normal expense shapes",
+    "n_train": 4000
+  },
+  "primary_model": "Isolation Forest (contamination=5%) + deterministic audit rules",
+  "note": "Unsupervised anomaly scores flag expenses for human review only. Rule flags (duplicate invoice, over-budget, >3x category median, duplicated amount/vendor/date) are shown alongside the score."
+}

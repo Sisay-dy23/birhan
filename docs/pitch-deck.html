@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Birhan — DBE KAMA Cohort 1 Pitch Deck</title>
+<style>
+  :root { --teal:#0f766e; --dark:#0f172a; --muted:#64748b; --bg:#f8fafc; --amber:#f59e0b; --rose:#e11d48; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#e2e8f0; color:var(--dark); }
+  .deck { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  .slide { background: #fff; border-radius: 20px; padding: 44px 48px; margin: 0 0 24px; box-shadow: 0 10px 30px rgba(15,23,42,.08); min-height: 540px; display:flex; flex-direction:column; justify-content:center; position:relative; page-break-after: always; }
+  .num { position:absolute; top:20px; right:26px; font-size:12px; color:#94a3b8; font-weight:700; letter-spacing:.08em; }
+  h1 { font-size: 40px; line-height:1.1; margin:0 0 12px; letter-spacing:-.02em; }
+  h2 { font-size: 30px; line-height:1.15; margin:0 0 18px; letter-spacing:-.02em; color:#0f172a; }
+  h3 { font-size: 17px; margin:0 0 6px; }
+  p, li { font-size: 17px; line-height: 1.55; color:#334155; }
+  .lead { font-size: 21px; color:#475569; max-width: 820px; }
+  .kicker { text-transform: uppercase; letter-spacing:.12em; font-size:12px; font-weight:800; color:var(--teal); margin-bottom:10px; }
+  .grid { display:grid; gap:16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .card { background:var(--bg); border:1px solid #e2e8f0; border-radius:14px; padding:18px; }
+  .card p { font-size:14.5px; margin:6px 0 0; }
+  .big { font-size:34px; font-weight:900; color:var(--teal); letter-spacing:-.02em; }
+  .metric { background:var(--bg); border-radius:14px; padding:16px; text-align:center; }
+  .metric .v { font-size:28px; font-weight:900; color:var(--teal); }
+  .metric .l { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-top:4px; }
+  .band { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#0f766e; background:#ccfbf1; border-radius:999px; padding:4px 12px; margin-bottom:16px; }
+  .foot { margin-top:22px; font-size:12px; color:#94a3b8; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .flow span { background:#f0fdfa; border:1px solid #99f6e4; color:#115e59; padding:7px 12px; border-radius:999px; font-size:14px; font-weight:600; }
+  .warn { background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:12px; padding:12px 16px; font-size:13px; margin-top:18px; }
+  .title-slide { background: linear-gradient(135deg, #134e4a 0%, #0f766e 55%, #0f172a 100%); color:#fff; }
+  .title-slide h1 { font-size:52px; }
+  .title-slide p, .title-slide .lead { color:#ccfbf1; }
+  .title-slide .kicker { color:#99f6e4; }
+  .title-slide .foot { color:#99f6e4; opacity:.8; }
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 8px; }
+  table { width:100%; border-collapse: collapse; margin-top:12px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #e2e8f0; font-size:15px; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  @media print { body { background:#fff; } .deck { padding:0; max-width:none; } .slide { box-shadow:none; border-radius:0; margin:0; min-height:100vh; } }
+  @media (max-width: 760px) { .slide { padding:28px 22px; min-height:0; } h1 { font-size:32px; } h2 { font-size:24px; } .g2,.g3,.g4 { grid-template-columns: 1fr; } .title-slide h1 { font-size:36px; } }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide title-slide">
+    <div class="num">01 / 12</div>
+    <div class="kicker">DBE KAMA Cohort 1 · Competition Prototype</div>
+    <h1>Birhan <span style="font-weight:400">(ብርሃን)</span><br/>Light on every SME financing decision.</h1>
+    <p class="lead">One integrated platform for SME appraisal, financing access and project accountability in Ethiopia.</p>
+    <p class="foot">React · TypeScript · Tailwind · FastAPI · PostgreSQL/SQLite · scikit-learn. All demo data synthetic.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">02 / 12</div>
+    <div class="kicker">The challenge DBE published</div>
+    <h2>Appraisals on current evidence — not collateral alone</h2>
+    <div class="grid g3">
+      <div class="metric"><div class="v">94 / 100</div><div class="l">loans require collateral</div></div>
+      <div class="metric"><div class="v">42.8%</div><div class="l">of small firms cite collateral as a barrier</div></div>
+      <div class="metric"><div class="v">91,615</div><div class="l">collateral-registry notices</div></div>
+    </div>
+    <p style="margin-top:22px">The bottleneck is not only collateral — it is <strong>trustworthy evidence</strong>. Thin records, manual appraisal and paper monitoring keep viable SMEs out and hide project risk after disbursement.</p>
+    <p class="foot">Source: Development Bank of Ethiopia KAMA challenge page — apply.kama.et/enterprises/development-bank-of-ethiopia.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">03 / 12</div>
+    <div class="kicker">Three failures, one lifecycle</div>
+    <h2>Why three disconnected tools fail</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Challenge A — Credit</h3><p>Slow, inconsistent, collateral-centric appraisal. Scope for bias and unavoidable documentation delays.</p></div>
+      <div class="card"><h3>Challenge B — Monitoring</h3><p>Paper reports, infrequent visits, problems found after the fact. Weak early warning.</p></div>
+      <div class="card"><h3>Challenge C — Access</h3><p>SMEs don’t know products or eligibility; applications die on formalities and low completion.</p></div>
+    </div>
+    <div class="flow"><span>Register</span><span>Verify</span><span>Assess</span><span>Match &amp; apply</span><span>Approve</span><span>Monitor</span><span>Alert</span><span>Repay</span><span>Learn</span></div>
+    <p style="margin-top:14px">Birhan treats these as <strong>one evidence base used across the lifecycle</strong>, not three products.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">04 / 12</div>
+    <div class="kicker">The solution</div>
+    <h2>Financing intelligence from first assessment to handover</h2>
+    <div class="grid g2">
+      <div class="card"><h3>Explainable credit assessment</h3><p>Cash-flow analysis, risk band, PD, DSCR affordability, data-quality confidence, plain-language factor contributions — with mandatory officer review and override.</p></div>
+      <div class="card"><h3>Digital financing marketplace</h3><p>Match score with reasons and gaps before applying, transparent requirements, online applications and timeline tracking.</p></div>
+      <div class="card"><h3>Intelligent project monitoring</h3><p>Milestones, budgets, progress reports, evidence uploads with hashing/duplicate/GPS checks, expense anomaly screening and prioritised alerts.</p></div>
+      <div class="card"><h3>Built for the last mile</h3><p>Mobile-first low-bandwidth UI, assisted registration, English/Amharic labels, optional Fayda/mobile-money evidence.</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="num">05 / 12</div>
+    <div class="kicker">Live demonstration</div>
+    <h2>Every major feature works</h2>
+    <ol class="steps">
+      <li>SME owner sees cash flow, readiness and an explainable assessment (score 833 · Band A on synthetic demo data).</li>
+      <li>Credit officer inspects factors and affordability, records an approval/override with a note.</li>
+      <li>SME views matched opportunities with gaps, applies, and tracks the application timeline.</li>
+      <li>Monitoring officer sees project delay risk, schedule variance and an anomaly alert.</li>
+      <li>Borrower uploads a receipt photo: system hashes it, flags a duplicate upload and raises an alert.</li>
+      <li>Admin views users, immutable audit trail, model transparency, impact indicators and CSV exports.</li>
+    </ol>
+    <div class="warn">Demonstration data is synthetic. No live bank, payment, bureau or Fayda integration is claimed.</div>
+  </section>
+
+  <section class="slide">
+    <div class="num">06 / 12</div>
+    <div class="kicker">AI with human oversight</div>
+    <h2>Transparent models that advise, never auto-reject</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Credit scorecard</h3><div class="big">0.75</div><p>Synthetic ROC-AUC; Brier 0.136. Logistic scorecard over 23 cash-flow and business features.</p></div>
+      <div class="card"><h3>Delay risk</h3><div class="big">0.72</div><p>Synthetic ROC-AUC; PR-AUC 0.56. Random Forest prioritising monitoring attention.</p></div>
+      <div class="card"><h3>Expense anomalies</h3><div class="big">Rules + IF</div><p>Duplicate invoice, over-budget, category outlier, round-amount rules plus Isolation Forest for human review.</p></div>
+    </div>
+    <p style="margin-top:16px">Every assessment shows factors, affordability and data quality. Protected attributes (gender, youth, region) are excluded from features; officer decisions and overrides are audited and reported.</p>
+    <p class="foot">Metrics are measured on held-out <strong>synthetic</strong> data generated by the project; they do not establish real-world accuracy.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">07 / 12</div>
+    <div class="kicker">Built for Ethiopia</div>
+    <h2>Designed around real constraints</h2>
+    <div class="grid g2">
+      <div class="card"><h3>Infrastructure</h3><p>Responsive SPA with compact charts; single FastAPI service; SQLite zero-setup demo, PostgreSQL for production; small CPU-only models.</p></div>
+      <div class="card"><h3>Inclusion by design</h3><p>Fayda and mobile-money data are optional confidence signals, not gates. Thin data lowers confidence, not automatic rejection. Assisted registration supported.</p></div>
+      <div class="card"><h3>Privacy &amp; security</h3><p>Consent with scope, purpose limitation, RBAC, ownership checks, bcrypt passwords, JWT sessions, security headers, evidence hashing, audit logs — aligned to PDPL 1321/2024.</p></div>
+      <div class="card"><h3>Language &amp; access</h3><p>English/Amharic UI toggle for navigation; preferred language on account; additional languages and full translation planned for pilot.</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="num">08 / 12</div>
+    <div class="kicker">Why Birhan is different</div>
+    <h2>Workflow integration, not another loan app</h2>
+    <div class="grid g2">
+      <div class="card"><h3>One evidence base</h3><p>Appraisal data becomes monitoring data at disbursement — no re-entry, no lost context.</p></div>
+      <div class="card"><h3>Eligibility before effort</h3><p>SMEs see match score, reasons and gaps before applying — improving completion and reducing officer triage.</p></div>
+      <div class="card"><h3>Integrity checks built in</h3><p>SHA-256 evidence hashing, duplicate detection, GPS/date checks, duplicate-invoice expense flags.</p></div>
+      <div class="card"><h3>Institution-ready governance</h3><p>Role scoping, audit trail, model cards with honest disclaimers and human decision records.</p></div>
+    </div>
+    <p style="margin-top:14px">We do not claim to be the “first” or “only” solution. The advantage is operational trust, integration and evidence quality.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">09 / 12</div>
+    <div class="kicker">Impact measurement</div>
+    <h2>Projected pilot targets — to be validated, not assumed</h2>
+    <table>
+      <tr><th>Indicator</th><th>Projected pilot target (12 months)</th></tr>
+      <tr><td>Reach</td><td>300–500 SMEs; ≥40% women-owned; ≥30% youth-owned; ≥50% outside Addis</td></tr>
+      <tr><td>Assessment efficiency</td><td>30–50% lower officer hours per assessment; median decision ≤5 working days</td></tr>
+      <tr><td>Application completion</td><td>+15–25 pp among assisted-registration users</td></tr>
+      <tr><td>Monitoring timeliness</td><td>≥80% of active projects with verified report every 45 days</td></tr>
+      <tr><td>Early warning response</td><td>≥70% of alerts acknowledged within 3 working days</td></tr>
+      <tr><td>Transparency</td><td>100% assessments explained; 100% decisions audited; override rate published</td></tr>
+    </table>
+    <p class="foot">Prototype impact page shows synthetic demo counts, explicitly labelled “NOT measured pilot outcomes”.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">10 / 12</div>
+    <div class="kicker">Business model &amp; sustainability</div>
+    <h2>Public-interest infrastructure with mixed funding</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Pilot</h3><p>Development/programme grant funds deployment, training and independent evaluation.</p></div>
+      <div class="card"><h3>Institutions</h3><p>Tiered institutional licence for DBE and partner banks/MFIs; per-assessment fee for partner products outside DBE windows.</p></div>
+      <div class="card"><h3>Value-added services</h3><p>Optional assisted registration and business-development support delivered by partner agents — never a prerequisite for access.</p></div>
+    </div>
+    <p style="margin-top:16px">Unit economics to validate in pilot: officer-hours per appraisal, cost per monitored project, partner willingness-to-pay. Pricing must not penalise small tickets.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">11 / 12</div>
+    <div class="kicker">Implementation roadmap</div>
+    <h2>From a controlled pilot to national infrastructure</h2>
+    <div class="grid g4">
+      <div class="card"><h3>0–6 weeks</h3><p>Security hardening, DPIA, PostgreSQL, encrypted object storage, SOPs, training materials.</p></div>
+      <div class="card"><h3>Months 1–6</h3><p>DBE pilot in 2–4 regions; baseline time study; evidence-quality and fairness monitoring.</p></div>
+      <div class="card"><h3>Months 6–12</h3><p>Real-data validation, consented bank/mobile-money connectors, SSO and product sync.</p></div>
+      <div class="card"><h3>Year 2–3+</h3><p>Multi-partner and guarantee schemes; national evidence-exchange APIs; full regional coverage.</p></div>
+    </div>
+    <p style="margin-top:14px">Each phase has explicit exit gates: validation accepted, compliance passed, adoption and evidence-quality thresholds met.</p>
+  </section>
+
+  <section class="slide">
+    <div class="num">12 / 12</div>
+    <div class="kicker">Risks &amp; the ask</div>
+    <h2>What we manage — and what we need from DBE</h2>
+    <div class="grid g2">
+      <div class="card"><h3>Top risks</h3><p>1. Model validity on real borrowers.<br/>2. Data-protection compliance.<br/>3. Officer and borrower adoption / evidence quality.</p></div>
+      <div class="card"><h3>Mitigations</h3><p>Human-in-the-loop decisions, real-data re-validation, DPIA and consent, co-designed simple workflows, staged gates and independent evaluation.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>The ask</h3><p>A DBE pilot window and approved product list; lawful access to a de-identified historical portfolio for validation; integration and identity contacts; a compliance owner; a pilot evaluation sponsor.</p></div>
+    <p style="margin-top:16px"><strong>Birhan turns everyday business evidence into faster, fairer financing decisions and accountable projects — built for Ethiopia, ready to pilot.</strong></p>
+    <p class="foot">All demonstration data is synthetic. Metrics are on synthetic data and do not establish real-world accuracy.</p>
+  </section>
+
+</div>
+</body>
+</html>
