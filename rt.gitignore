@@ -1,0 +1,28 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+
+# Node.js
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/*.log
+
+# Build/cache
+*.tsbuildinfo
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Local database - review before publishing
+# Uncomment if the database should remain private
+# backend/birhan.db
