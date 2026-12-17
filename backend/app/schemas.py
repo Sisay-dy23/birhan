@@ -604,3 +604,39 @@ class AuditLogOut(BaseModel):
     detail: dict | None
     created_at: datetime
     actor_name: str | None = None
+
+
+# ---------- Privacy, consent & verification ----------
+
+
+class ConsentGrantIn(BaseModel):
+    purpose: str
+    institution_id: int | None = None
+    categories: list[str] | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+
+class DocumentRequestIn(BaseModel):
+    category: str
+    period: str | None = Field(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    message: str = Field(min_length=5, max_length=1000)
+
+
+class FinancialVerificationIn(BaseModel):
+    verification_status: str  # verified | document_supported | self_reported | needs_review
+    note: str | None = Field(default=None, max_length=1000)
+    authorized_source: str | None = Field(default=None, max_length=160)
+    authorized_ref: str | None = Field(default=None, max_length=160)
+
+
+class DocumentReviewIn(BaseModel):
+    decision: str  # verified | document_supported | self_reported | needs_review
+    note: str | None = Field(default=None, max_length=1000)
+    authorized_source: str | None = Field(default=None, max_length=160)
+    authorized_ref: str | None = Field(default=None, max_length=160)
+
+
+class PrivacyRequestIn(BaseModel):
+    request_type: str  # correction | erasure | restriction | access | other
+    note: str = Field(min_length=5, max_length=1000)
+    assessment_id: int | None = None

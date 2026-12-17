@@ -7,11 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.deps import CREDIT_ROLES, STAFF_ROLES, get_current_user, get_visible_sme, require_roles
+from app.core.deps import CREDIT_ROLES, STAFF_ROLES, can_view_sme, get_current_user, get_visible_sme, require_roles
 from app.ml.inference import credit_bundle, run_credit_assessment
 from app.models import CreditAssessment, SME, User
 from app.schemas import AssessmentOut, AssessmentRequest, ReviewRequest
-from app.services import audit
+from app.services import audit, log_data_access
 
 router = APIRouter(tags=["credit"])
 
@@ -26,7 +26,10 @@ def _visible_assessment(assessment_id: int, db: Session, user: User) -> CreditAs
     a = db.get(CreditAssessment, assessment_id)
     if a is None:
         raise HTTPException(status_code=404, detail="Assessment not found")
-    if user.role not in STAFF_ROLES and a.sme.user_id != user.id:
+    if user.role == "sme":
+        if a.sme.user_id != user.id:
+            raise HTTPException(status_code=404, detail="Assessment not found")
+    elif user.role not in STAFF_ROLES or not can_view_sme(user, a.sme, db):
         raise HTTPException(status_code=404, detail="Assessment not found")
     return a
 
@@ -44,6 +47,7 @@ def create_assessment(sme_id: int, payload: AssessmentRequest, user: User = Depe
         raise HTTPException(status_code=400, detail="Tenor cannot exceed 120 months.")
 
     result = run_credit_assessment(sme, payload.requested_amount, payload.tenor_months, payload.purpose, payload.annual_rate)
+    log_data_access(db, user, sme.id, "credit.assessment_run", resource_type="credit_assessment", purpose="credit_assessment", detail={"requested_amount": payload.requested_amount})
     assessment = CreditAssessment(
         sme_id=sme.id,
         requested_amount=payload.requested_amount,

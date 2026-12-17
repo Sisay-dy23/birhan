@@ -23,9 +23,11 @@ from app.routers import (
     dashboard,
     integrations,
     marketplace,
+    privacy,
     projects,
     reports,
     smes,
+    verification,
 )
 
 log = logging.getLogger("birhan")
@@ -131,5 +133,5 @@ def health():
     return {"status": "ok", "app": settings.app_name, "environment": settings.environment, "version": app.version}
 
 
-for r in (auth, smes, credit, marketplace, applications, projects, alerts, dashboard, admin, reports, integrations):
+for r in (auth, smes, credit, marketplace, applications, projects, alerts, dashboard, admin, reports, integrations, privacy, verification):
     app.include_router(r.router, prefix="/api")

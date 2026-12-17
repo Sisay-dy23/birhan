@@ -27,6 +27,7 @@ export default function Layout() {
     ? [
         { to: '/app/dashboard', label: t('dashboard', lang), icon: 'dashboard' },
         { to: '/app/profile', label: lang === 'am' ? 'የእኔ ንግድ' : 'My business', icon: 'business' },
+        { to: '/app/trust', label: lang === 'am' ? 'ታማኝነት እና ግላዊነት' : 'Trust & privacy', icon: 'lock' },
         { to: '/app/credit', label: t('credit', lang), icon: 'credit' },
         { to: '/app/marketplace', label: t('marketplace', lang), icon: 'market' },
         { to: '/app/applications', label: t('applications', lang), icon: 'apps' },
@@ -36,6 +37,9 @@ export default function Layout() {
     : [
         { to: '/app/dashboard', label: t('dashboard', lang), icon: 'dashboard' },
         { to: '/app/smes', label: lang === 'am' ? 'ንግዶች' : 'Businesses', icon: 'business' },
+        ...(['admin', 'credit_officer'].includes(user.role)
+          ? [{ to: '/app/verification', label: lang === 'am' ? 'ማረጋገጫ ሥራ ቦታ' : 'Verification', icon: 'check' }]
+          : []),
         { to: '/app/credit', label: t('credit', lang), icon: 'credit' },
         { to: '/app/applications', label: t('applications', lang), icon: 'apps' },
         { to: '/app/projects', label: t('projects', lang), icon: 'projects' },

@@ -16,7 +16,7 @@ from app.core.deps import (
 )
 from app.financial_quality import assess_data_quality
 from app.ml.inference import analyze_cashflow
-from app.models import AuditLog, FinancialRecord, SME, User
+from app.models import AuditLog, ConsentGrant, FinancialRecord, SME, User
 from app.schemas import (
     AuditLogOut,
     CashflowAnalysisOut,
@@ -28,7 +28,8 @@ from app.schemas import (
     SMEUpdate,
     VerificationUpdate,
 )
-from app.services import audit, serialize_sme, upsert_alert
+from app.privacy_policy import PURPOSE_MAP, STATEMENT_VERSION
+from app.services import audit, log_data_access, record_core_consents, resolve_institution, serialize_sme, upsert_alert
 
 router = APIRouter(tags=["smes"])
 
@@ -88,8 +89,21 @@ def list_smes(
     db: Session = Depends(get_db),
 ):
     stmt = select(SME)
-    if user.role not in STAFF_ROLES:
+    if user.role == "sme":
         stmt = stmt.where(SME.user_id == user.id)
+    elif user.role == "fi_partner":
+        # Financing partners only see businesses that explicitly shared with their institution.
+        inst = resolve_institution(db, user)
+        if inst is None:
+            return []
+        shared_ids = db.scalars(
+            select(ConsentGrant.sme_id).where(
+                ConsentGrant.institution_id == inst.id,
+                ConsentGrant.purpose == "share_with_institution",
+                ConsentGrant.status == "granted",
+            )
+        ).all()
+        stmt = stmt.where(SME.id.in_(set(shared_ids)))
     if q:
         like = f"%{q.strip()}%"
         stmt = stmt.where(SME.business_name.ilike(like) | SME.city.ilike(like) | SME.sector.ilike(like))
@@ -116,6 +130,7 @@ def create_sme(payload: SMECreate, user: User = Depends(get_current_user), db: S
     sme = SME(**data, consent_given_at=datetime.now(timezone.utc))
     db.add(sme)
     db.flush()
+    record_core_consents(db, sme, user)
     audit(db, user, "sme.created", "sme", sme.id, {"assisted": user.role != "sme", "business_name": sme.business_name})
     db.commit()
     db.refresh(sme)
@@ -125,14 +140,30 @@ def create_sme(payload: SMECreate, user: User = Depends(get_current_user), db: S
 @router.get("/smes/{sme_id}", response_model=SMEOut)
 def get_sme(sme_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     sme = get_visible_sme(sme_id, db, user)
+    if user.role != "sme":
+        log_data_access(
+            db,
+            user,
+            sme.id,
+            "profile.viewed",
+            resource_type="profile",
+            purpose="financing_assessment" if user.role != "monitoring_officer" else "project_monitoring",
+            detail={"role": user.role},
+        )
+        audit(db, user, "sme.profile_accessed", "sme", sme.id, {"role": user.role})
+        db.commit()
     return _sme_out(sme)
 
 
 @router.patch("/smes/{sme_id}", response_model=SMEOut)
 def update_sme(sme_id: int, payload: SMEUpdate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     sme = get_visible_sme(sme_id, db, user)
-    if user.role == "sme" and not can_view_sme(user, sme):
+    if not can_view_sme(user, sme, db):
         raise HTTPException(status_code=403, detail="Not permitted")
+    if user.role != "sme":
+        log_data_access(db, user, sme.id, "profile.updated", resource_type="profile", purpose="administrative_update", detail={"role": user.role})
+        if any(k in data for k in ("data_sharing_scope",)):
+            audit(db, user, "privacy.sharing_scope_changed", "sme", sme.id, {"scope": data.get("data_sharing_scope")})
     data = payload.model_dump(exclude_unset=True)
     for k, v in data.items():
         if v is not None or k in ("sub_sector", "woreda", "description", "phone", "tin", "license_number", "fayda_number", "owner_age", "data_sharing_scope"):
@@ -176,6 +207,17 @@ def verify_sme(sme_id: int, payload: VerificationUpdate, user: User = Depends(re
 @router.get("/smes/{sme_id}/financials", response_model=list[FinancialRecordOut])
 def list_financials(sme_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     sme = get_visible_sme(sme_id, db, user)
+    if user.role != "sme":
+        log_data_access(
+            db,
+            user,
+            sme.id,
+            "financials.viewed",
+            resource_type="financial_records",
+            purpose="financing_assessment" if user.role != "monitoring_officer" else "project_monitoring",
+            detail={"role": user.role, "months": len(sme.financials)},
+        )
+        db.commit()
     return sorted(sme.financials, key=lambda r: (r.period, r.source))
 
 

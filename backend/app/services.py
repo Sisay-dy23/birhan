@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ml.inference import annuity_installment, assess_project_risk, project_features
-from app.models import Alert, Application, AuditLog, Project, Repayment, User
+from app.models import Alert, Application, AuditLog, ConsentGrant, DataAccessLog, Institution, Project, Repayment, User
 
 OPEN_ALERT_STATES = ("open", "acknowledged")
 
@@ -22,6 +22,88 @@ def audit(db: Session, user: User | None, action: str, entity_type: str, entity_
             detail=detail or {},
         )
     )
+
+
+def record_core_consents(db: Session, sme, user: User | None) -> list[ConsentGrant]:
+    """Create the required core processing consents when a business is registered."""
+    from app.privacy_policy import PURPOSE_MAP, STATEMENT_VERSION
+
+    existing = {
+        g.purpose
+        for g in db.scalars(select(ConsentGrant).where(ConsentGrant.sme_id == sme.id)).all()
+    }
+    created: list[ConsentGrant] = []
+    for purpose_key in ("credit_assessment", "project_monitoring"):
+        if purpose_key in existing:
+            continue
+        purpose = PURPOSE_MAP[purpose_key]
+        grant = ConsentGrant(
+            sme_id=sme.id,
+            purpose=purpose_key,
+            categories=list(purpose["categories"]),
+            status="granted",
+            is_optional=False,
+            statement_version=STATEMENT_VERSION,
+            granted_by_id=user.id if user else None,
+            granted_at=sme.consent_given_at or datetime.now(timezone.utc),
+        )
+        db.add(grant)
+        created.append(grant)
+    db.flush()
+    return created
+
+
+def resolve_institution(db: Session, user: User | None) -> Institution | None:
+    """Find the financing institution a staff/partner user belongs to."""
+    if user is None or not user.organization:
+        return None
+    if getattr(user, "institution_id", None):
+        inst = db.get(Institution, user.institution_id)
+        if inst is not None:
+            return inst
+    org = user.organization.strip()
+    inst = db.scalar(select(Institution).where(Institution.name == org))
+    if inst is not None:
+        return inst
+    for candidate in db.scalars(select(Institution)).all():
+        if org and (org in candidate.name or candidate.name in org):
+            return candidate
+    return None
+
+
+def log_data_access(
+    db: Session,
+    user: User | None,
+    sme_id: int,
+    action: str,
+    *,
+    resource_type: str | None = None,
+    resource_id: object | None = None,
+    purpose: str | None = None,
+    institution: Institution | None = None,
+    detail: dict | None = None,
+) -> DataAccessLog:
+    """Append an access / sharing / download event to the data-access audit trail."""
+    inst = institution
+    if inst is None and user is not None and user.role in ("fi_partner", "credit_officer", "monitoring_officer"):
+        inst = resolve_institution(db, user)
+    row = DataAccessLog(
+        sme_id=sme_id,
+        actor_id=user.id if user else None,
+        actor_name=user.full_name if user else "System",
+        actor_role=user.role if user else "system",
+        actor_organization=user.organization if user else None,
+        institution_id=inst.id if inst else None,
+        institution_name=inst.name if inst else (user.organization if user else None),
+        action=action,
+        resource_type=resource_type,
+        resource_id=str(resource_id) if resource_id is not None else None,
+        purpose=purpose,
+        detail=detail or {},
+    )
+    db.add(row)
+    db.flush()
+    return row
 
 
 def upsert_alert(

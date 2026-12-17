@@ -1,8 +1,9 @@
 import { useId } from 'react'
 
 /**
- * Birhan brand mark — a monogram "B" drawn as two rising ribbons
- * (gold above, teal below) with a light spark: light + growth + finance.
+ * Birhan brand mark — "Dawn over the growth curve".
+ * Birhan (ብርሃን) means light / dawn: a golden sun with rays rising over an
+ * ascending teal curve of business growth, ending in a spark of light.
  */
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
@@ -15,25 +16,34 @@ export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
             <stop offset="0" stopColor="#0B2136" />
             <stop offset="1" stopColor="#1B4568" />
           </linearGradient>
-          <linearGradient id={`upper-${uid}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#F7D98B" />
+          <linearGradient id={`sun-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FCE7A8" />
             <stop offset="1" stopColor="#E8B84A" />
           </linearGradient>
-          <linearGradient id={`lower-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`curve-${uid}`} x1="0" y1="1" x2="1" y2="0">
             <stop offset="0" stopColor="#63C6B8" />
             <stop offset="1" stopColor="#2A9D8F" />
           </linearGradient>
-          <linearGradient id={`spark-${uid}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#FFFFFF" />
-            <stop offset="1" stopColor="#F3CE74" />
-          </linearGradient>
         </defs>
         <rect x="2" y="2" width="60" height="60" rx="16" fill={`url(#tile-${uid})`} />
-        <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" fill="none" stroke="#E8B84A" strokeOpacity="0.38" strokeWidth="1" />
-        <path d="M20 15.5 V49" fill="none" stroke="#F4F7FA" strokeWidth="5.6" strokeLinecap="round" />
-        <path d="M20 18.5 C30.5 13.8 42.5 16.8 42 25.4 C41.5 32.4 31 33.2 23 33" fill="none" stroke={`url(#upper-${uid})`} strokeWidth="5.6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M20 34.2 C33.5 32.8 46.2 37 45.2 45 C44.2 52.4 32 54.2 21 50" fill="none" stroke={`url(#lower-${uid})`} strokeWidth="5.6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M48.2 6.8 L49.8 11.2 L54.2 12.8 L49.8 14.4 L48.2 18.8 L46.6 14.4 L42.2 12.8 L46.6 11.2 Z" fill={`url(#spark-${uid})`} />
+        <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" fill="none" stroke="#E8B84A" strokeOpacity="0.35" strokeWidth="1" />
+        {/* ground beneath the growth curve */}
+        <path d="M10 51 C22 51 28 48 34 42 C40 36 46 34 54 34 L54 57.5 L10 57.5 Z" fill="#2A9D8F" fillOpacity="0.16" />
+        {/* sun rays: clarity and explainable insight */}
+        <g stroke="#F6D27A" strokeWidth="2.6" strokeLinecap="round">
+          <line x1="30" y1="10.5" x2="30" y2="6" />
+          <line x1="38.68" y1="13.66" x2="41.57" y2="10.21" />
+          <line x1="21.32" y1="13.66" x2="18.43" y2="10.21" />
+          <line x1="43.04" y1="20.5" x2="47.39" y2="19.34" />
+          <line x1="16.96" y1="20.5" x2="12.61" y2="19.34" />
+        </g>
+        {/* rising sun */}
+        <circle cx="30" cy="24" r="9.5" fill={`url(#sun-${uid})`} />
+        <circle cx="27.2" cy="21.2" r="2.6" fill="#FFFFFF" fillOpacity="0.35" />
+        {/* ascending growth curve */}
+        <path d="M10 51 C22 51 28 48 34 42 C40 36 46 34 54 34" fill="none" stroke={`url(#curve-${uid})`} strokeWidth="4" strokeLinecap="round" />
+        {/* spark of light at the end of the curve */}
+        <circle cx="54" cy="34" r="2.5" fill="#FCE7A8" />
       </svg>
     </span>
   )

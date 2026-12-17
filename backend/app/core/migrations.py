@@ -36,13 +36,51 @@ INDEXES: list[tuple[str, str, str]] = [
     ("ix_repayments_project_status", "repayments", "project_id, status"),
     ("ix_audit_logs_entity", "audit_logs", "entity_type, entity_id"),
     ("ix_audit_logs_actor", "audit_logs", "actor_id, created_at"),
+    ("ix_consent_grants_sme_purpose", "consent_grants", "sme_id, purpose"),
+    ("ix_consent_grants_institution_status", "consent_grants", "institution_id, status"),
+    ("ix_data_access_logs_sme_created", "data_access_logs", "sme_id, created_at"),
+    ("ix_sme_documents_sme_category", "sme_documents", "sme_id, doc_category"),
+    ("ix_sme_documents_sme_sha", "sme_documents", "sme_id, sha256"),
+    ("ix_document_requests_sme_status", "document_requests", "sme_id, status"),
+]
+
+# Additive column migrations for tables that already exist. Each entry is
+# (table, column, SQL type). Never drops or rewrites data.
+COLUMNS: list[tuple[str, str, str]] = [
+    ("users", "institution_id", "INTEGER"),
+    ("financial_records", "verification_status", "VARCHAR(24)"),
+    ("financial_records", "verification_note", "TEXT"),
+    ("financial_records", "verified_by", "INTEGER"),
+    ("financial_records", "verified_at", "TIMESTAMP"),
+    ("financial_records", "authorized_source", "VARCHAR(160)"),
+    ("financial_records", "authorized_ref", "VARCHAR(160)"),
 ]
 
 
 def run_safe_migrations(engine: Engine) -> list[str]:
-    """Create missing indexes idempotently. Returns names of statements issued."""
+    """Create missing indexes/columns idempotently. Never deletes or rewrites rows."""
     applied: list[str] = []
     dialect = engine.dialect.name
+    insp = __import__("sqlalchemy").inspect(engine)
+    existing_columns: dict[str, set[str]] = {}
+    for table in {t for t, _, _ in COLUMNS}:
+        try:
+            existing_columns[table] = {c["name"] for c in insp.get_columns(table)}
+        except Exception:
+            existing_columns[table] = set()
+    with engine.begin() as conn:
+        for table, column, coltype in COLUMNS:
+            if column in existing_columns.get(table, set()):
+                continue
+            col_type = coltype
+            if dialect == "postgresql" and coltype.upper() == "TIMESTAMP":
+                col_type = "TIMESTAMP WITH TIME ZONE"
+            try:
+                conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN "{column}" {col_type}'))
+                existing_columns.setdefault(table, set()).add(column)
+                applied.append(f"{table}.{column}")
+            except Exception as exc:  # pragma: no cover
+                log.warning("Column migration skipped for %s.%s: %s", table, column, exc)
     with engine.begin() as conn:
         for name, table, cols in INDEXES:
             # SQLite and PostgreSQL both support CREATE INDEX IF NOT EXISTS.

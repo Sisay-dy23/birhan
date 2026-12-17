@@ -10,7 +10,7 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.models import SME, User
 from app.routers.smes import SECTORS, REGIONS
 from app.schemas import LoginRequest, RegisterRequest, TokenResponse, UserOut
-from app.services import audit
+from app.services import audit, record_core_consents
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -51,6 +51,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         )
         db.add(sme)
         db.flush()
+        record_core_consents(db, sme, user)
         audit(db, user, "sme.registered", "sme", sme.id, {"self_registered": True})
     audit(db, user, "auth.register", "user", user.id)
     db.commit()

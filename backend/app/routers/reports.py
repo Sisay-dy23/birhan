@@ -57,7 +57,7 @@ def impact_summary(user: User = Depends(require_roles(*REPORT_ROLES)), db: Sessi
     # Aggregate financial data-quality indicators across all businesses.
     from app.financial_quality import assess_data_quality
 
-    dq_totals = {"verified": 0, "unverified": 0, "estimated": 0, "missing": 0}
+    dq_totals = {"verified": 0, "document_supported": 0, "self_reported": 0, "needs_review": 0, "missing": 0}
     dq_scores: list[int] = []
     sufficient = 0
     with_checks = 0
@@ -68,8 +68,9 @@ def impact_summary(user: User = Depends(require_roles(*REPORT_ROLES)), db: Sessi
             sufficient += 1
         if q.get("checks"):
             with_checks += 1
+        vsum = q.get("verification_summary") or {}
         for k in dq_totals:
-            dq_totals[k] += int((q.get("summary") or {}).get(k) or 0)
+            dq_totals[k] += int(vsum.get(k) or 0)
     total_months = sum(dq_totals.values())
     data_quality = {
         "smes_total": len(smes),
@@ -77,11 +78,13 @@ def impact_summary(user: User = Depends(require_roles(*REPORT_ROLES)), db: Sessi
         "smes_with_quality_checks": with_checks,
         "avg_quality_score": round(sum(dq_scores) / max(1, len(dq_scores)), 1),
         "months_verified": dq_totals["verified"],
-        "months_unverified": dq_totals["unverified"],
-        "months_estimated": dq_totals["estimated"],
+        "months_document_supported": dq_totals["document_supported"],
+        "months_self_reported": dq_totals["self_reported"],
+        "months_needs_review": dq_totals["needs_review"],
         "months_missing": dq_totals["missing"],
         "verified_share_pct": round(100 * dq_totals["verified"] / max(1, total_months), 1),
-        "note": "Computed from submitted monthly records. 'Verified' means a bank/mobile-money statement or officer assessment, not an audit.",
+        "document_supported_share_pct": round(100 * dq_totals["document_supported"] / max(1, total_months), 1),
+        "note": "Computed from monthly records using four statuses: verified (authorized-source confirmation), document-supported (statement/document reviewed, not independently confirmed), self-reported, or needs human review. No live bank integration is connected.",
     }
 
     return {

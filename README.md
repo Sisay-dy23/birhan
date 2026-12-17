@@ -36,6 +36,15 @@ It directly addresses the Development Bank of Ethiopia’s KAMA challenge on col
 - Online applications with optional assessment, duplicate-active guard, timeline events, information requests, resubmission and withdrawal.
 - Mobile-first responsive UI; English/Amharic navigation toggle; assisted-registration flag; low-bandwidth-friendly design.
 
+### Trust, privacy & evidence-based verification (new)
+- **SME Trust & Privacy Center** (`/app/trust`): explains why each data category is collected, shows what Birhan holds, who has access, full access/download/sharing history, consent history, optional connections, retention, subject-rights requests and the verification status of every financial record and document.
+- **Specific, revocable sharing consent**: an SME chooses the exact financing institution and the exact categories it may see; withdrawal immediately removes the institution's access. Financing partners only see businesses that granted them an active sharing consent and are scoped to their own institution.
+- **Transparent tax position**: Birhan does not determine tax liability, does not file with tax authorities and never requires tax documents. The UI and API also state that information is not immune from lawful disclosure.
+- **Four verification statuses**: `verified` (only with an authorised-source confirmation reference), `document_supported` (reviewed, not independently confirmed), `self_reported`, and `needs_review`. Uploading a document never marks information verified; no live bank/mobile-money/tax/Fayda integration is claimed.
+- **Evidence uploads** (PDF/PNG/JPEG/WebP ≤ 8 MB) are encrypted at rest (`BRHENC1` + Fernet); sensitive identifiers (TIN, licence number, Fayda number, phone) use field-level encryption. Reviewed/encrypted downloads are logged.
+- **Verification workspace** for credit officers (`/app/verification`): consistency checks (revenue/expense swings, inflow vs revenue, gaps, duplicates, date/period and amount mismatches), document review with reasons, financial-record verification, and requests for additional documents. Human decisions always carry a reason and are audited.
+- **Audit trail**: every access, download, consent change, sharing event and verification decision is written to `data_access_logs` and the main audit log.
+
 ### Dashboards, admin & reporting
 - Role-aware dashboards for SME, credit officer, monitoring officer, FI partner and admin.
 - Admin: create staff, change roles, enable/disable accounts, audit trail, system/data-protection view.
@@ -89,17 +98,17 @@ cd backend
 python -m pytest -q
 ```
 
-10 API tests cover authentication, RBAC, ownership isolation, assessment + review, registration → financials → consent → assessment → matching → application → decision workflow, progress reports/evidence integrity (duplicate + file-type rejection), expense anomaly alerts, alert actions, project creation from an approved application, dashboards, impact report disclaimer, model cards and CSV exports.
+27 backend tests cover authentication, RBAC, ownership isolation, assessment + review, registration → financials → consent → assessment → matching → application → decision workflow, progress reports/evidence integrity (duplicate + file-type rejection), expense anomaly alerts, alert actions, project creation from an approved application, dashboards, impact report disclaimer, model cards and CSV exports — plus the privacy/consent/verification suite (`tests/test_privacy_verification.py`): catalog transparency and tax/lawful-disclosure notices, Trust Center contents, institution-scoped consent grant/withdrawal, access logging, encrypted document upload/download, duplicate/future-date checks, four verification statuses, ‘verified’ requiring a real authorised source reference, document requests, privacy requests, and field-level encryption at rest.
 
 ### Demo accounts (password `Birhan@2026`)
 
 | Role | Email | What to explore |
 |---|---|---|
-| SME owner | `selam@birhan.et` | Cash-flow dashboard, explainable score 833 (Band A), marketplace, applications, two projects (active + completed), evidence upload |
+| SME owner | `selam@birhan.et` | Cash-flow dashboard, explainable score 833 (Band A), marketplace, applications, two projects (active + completed), evidence upload, Trust & Privacy Center with sharing consents and access history |
 | SME owner (no licence, pending) | `tigist@birhan.et` | Pending verification, thinner records, in-review application |
 | Credit officer | `credit@birhan.et` | Assessment queue, officer review, applications decisions, project conversion |
 | Monitoring officer | `monitoring@birhan.et` | Project monitoring, evidence verification, alerts, repayments |
-| FI partner | `fi@birhan.et` | Partner-scoped dashboard/applications |
+| FI partner | `fi@birhan.et` | Partner-scoped dashboard/applications; sees only businesses that shared with Development Bank of Ethiopia |
 | Administrator | `admin@birhan.et` | Users, audit log, system/privacy, model cards, impact report, exports |
 
 ---
@@ -112,19 +121,23 @@ birhan/
 │   ├── app/
 │   │   ├── main.py            FastAPI app, middleware, router registration
 │   │   ├── core/              config, database, security (JWT/bcrypt), deps (RBAC)
-│   │   ├── models.py          SQLAlchemy schema (15 tables)
+│   │   ├── models.py          SQLAlchemy schema (20 tables incl. institutions, consent_grants, data_access_logs, sme_documents, document_requests)
 │   │   ├── schemas.py         Pydantic request/response contracts
-│   │   ├── services.py        audit, repayment schedule, risk refresh, alerts, matching
-│   │   ├── seed.py            synthetic demo dataset generator/seeder
+│   │   ├── services.py        audit, data-access logging, institution resolution, consent, repayment schedule, alerts
+│   │   ├── privacy_policy.py  data categories, purposes, notices, subject rights (single source of truth)
+│   │   ├── verification.py    evidence verification engine: four statuses + consistency/document checks
+│   │   ├── financial_quality.py  monthly provenance summary powered by the verification engine
+│   │   ├── core/crypto.py     field-level + whole-document encryption (Fernet)
+│   │   ├── seed.py            synthetic demo dataset generator/seeder (incl. demo institutions, consents, encrypted docs)
 │   │   ├── ml/                train.py (synthetic data + training), inference.py (scoring/risk/anomaly)
-│   │   └── routers/           auth, smes, credit, marketplace, applications, projects, alerts, dashboard, admin, reports
+│   │   └── routers/           auth, smes, credit, marketplace, applications, projects, alerts, dashboard, admin, reports, privacy, verification
 │   ├── artifacts/             trained joblib models + metrics JSON (synthetic data)
-│   ├── tests/                 20 API/security tests (test_api.py, test_upgrade.py)
+│   ├── tests/                 27 tests (test_api.py, test_upgrade.py, test_privacy_verification.py)
 │   ├── uploads/               evidence files (demo placeholders + uploaded files)
 │   ├── requirements.txt
 │   └── birhan.db              seeded SQLite demo database
 ├── frontend/
-│   ├── src/pages/             Landing, Login, Register, Dashboard, SmeProfile, SmesList, Credit, Marketplace, Applications, Projects, ProjectDetail, Alerts, Analytics, Admin
+│   ├── src/pages/             Landing, Login, Register, Dashboard, SmeProfile, TrustCenter, Verification, SmesList, Credit, Marketplace, Applications, Projects, ProjectDetail, Alerts, Analytics, Admin
 │   ├── src/components/        Layout, reusable UI
 │   ├── src/context/           AuthContext
 │   └── src/lib/               API client, formatting, i18n labels
@@ -155,9 +168,13 @@ Copy `backend/.env.example` to `backend/.env` and set:
 - `JWT_SECRET` — a strong random secret (never use the dev default).
 - `CORS_ORIGINS` — exact frontend origin(s).
 - `UPLOAD_DIR`, `ARTIFACT_DIR` — persistent storage paths.
+- `FIELD_ENCRYPTION_KEY` — dedicated Fernet key material for field-level and document encryption (if unset, a key is derived from `JWT_SECRET`; set a separate key in production and store it outside the database).
 - `DEMO_SEED=false` to disable automatic demo seeding in production.
+- **Upgrade note:** existing SQLite/PostgreSQL databases are upgraded on startup by additive, idempotent migrations (new tables via `create_all`, missing columns/indexes via `run_safe_migrations`); no existing records are deleted or rewritten.
 
-Implemented in the v1.1 upgrade: rate limiting, security headers, password policy, financial data-quality/provenance checks, human review requests, structured alert explanations, simulated integration adapters, admin privacy/consent overview, safe index migrations and the Birhan navy/gold/teal design system. Remaining hardening before production (password reset/email verification, MFA for staff, Alembic migrations, private encrypted object storage, encrypted backups, retention/erasure automation, DPIA) is detailed in `docs/SYSTEM-UPGRADE-AND-AUDIT.md`, `docs/04-architecture.md` and `docs/08-implementation-roadmap.md`.
+Implemented in the v1.1 upgrade: rate limiting, security headers, password policy, financial data-quality/provenance checks, human review requests, structured alert explanations, simulated integration adapters, admin privacy/consent overview, safe index migrations and the Birhan navy/gold/teal design system.
+
+Implemented in the privacy & verification phase: field-level and document encryption, institutions + consent grants + data-access log + SME documents + document requests, Trust & Privacy Center, credit-officer Verification workspace, specific/revocable institution sharing consent, four verification statuses, consistency/duplicate/date/amount checks, tax and lawful-disclosure notices, and data-rights requests. See `docs/11-privacy-and-verification.md`. Remaining hardening before production (password reset/email verification, MFA for staff, Alembic migrations, object storage with KMS-managed keys, encrypted backups, automated retention/erasure workflows, signed DPIA and qualified Ethiopian legal review of privacy wording) is detailed in `docs/SYSTEM-UPGRADE-AND-AUDIT.md`, `docs/04-architecture.md` and `docs/08-implementation-roadmap.md`.
 
 ---
 
@@ -165,7 +182,8 @@ Implemented in the v1.1 upgrade: rate limiting, security headers, password polic
 
 - All data and ML metrics are synthetic; real-data validation under a DBE data-sharing agreement is the first production gate.
 - Amharic coverage is limited to navigation/key labels in the prototype; full translation requires human translators.
-- No live integrations with banks, mobile money, credit bureaus or Fayda — adapters in `backend/app/integrations.py` are simulated, consent-gated mocks.
+- No live integrations with banks, mobile money, credit bureaus, tax authorities or Fayda — adapters are simulated, consent-gated mocks. Consequently no record is automatically shown as independently verified; only a credit officer recording a real authorised-source confirmation can set `verified`.
+- Encryption keys in the prototype are configuration-managed (env); production should use a managed KMS/secret manager and key rotation. Legal wording is a design position aligned with PDPP principles, not legal advice — obtain qualified Ethiopian counsel review before production.
 - Rate limiting is in-process (single worker); production needs a shared store such as Redis.
 - SQLite + local disk uploads + single process are demo conveniences, not production deployment choices.
 - Some monitoring computations run synchronously; background jobs and notifications are roadmap items.

@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.crypto import encrypt_bytes
 from app.core.database import Base, SessionLocal, engine
 from app.core.security import hash_password
 from app.ml.inference import annuity_installment, run_credit_assessment, score_expense
@@ -29,18 +30,24 @@ from app.models import (
     Application,
     ApplicationEvent,
     AuditLog,
+    ConsentGrant,
     CreditAssessment,
+    DataAccessLog,
+    DocumentRequest,
     EvidenceFile,
     Expense,
     FinancialRecord,
     FundingOpportunity,
+    Institution,
     Milestone,
     ProgressReport,
     Project,
     Repayment,
     SME,
+    SmeDocument,
     User,
 )
+from app.privacy_policy import PURPOSE_MAP, STATEMENT_VERSION
 from app.services import build_repayment_schedule, refresh_project_state, upsert_alert
 
 DEMO_PASSWORD = "Birhan@2026"
@@ -632,13 +639,238 @@ def seed_all(db: Session) -> None:
     db.commit()
 
 
+def _synthetic_pdf(title: str, lines: list[str]) -> bytes:
+    """Small valid single-page PDF used ONLY as clearly-labelled synthetic evidence."""
+    def esc(s: str) -> str:
+        return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+    parts = ["BT /F1 16 Tf 40 780 Td (", esc(title), ") Tj ET"]
+    y = 748
+    for line in lines:
+        parts.append(f"BT /F1 11 Tf 40 {y} Td ({esc(line)}) Tj ET")
+        y -= 18
+    stream = "\n".join(parts).encode("latin-1", "replace")
+    objs = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for i, body in enumerate(objs, start=1):
+        offsets.append(len(out))
+        out += f"{i} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref_at = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n".encode() + b"0000000000 65535 f \n"
+    for off in offsets[1:]:
+        out += f"{off:010d} 00000 n \n".encode()
+    out += (f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref_at}\n%%EOF\n").encode()
+    return bytes(out)
+
+
+def _seed_doc(db: Session, sme: SME, uploader: User, *, doc_category: str, title: str, period: str | None, stated_amount: float | None, status: str, reviewed_by: User | None = None, note: str | None = None, doc_date_str: str | None = None, days_ago: int = 10, request_id: int | None = None, checks: list | None = None) -> SmeDocument:
+    from datetime import date as _date
+
+    data = _synthetic_pdf(
+        f"SYNTHETIC DEMO DOCUMENT — {title}",
+        [
+            f"Business: {sme.business_name}",
+            f"Category: {doc_category}",
+            f"Period: {period or 'n/a'}",
+            "This is a generated demonstration file. It is NOT a real bank statement, receipt or government document.",
+            "Birhan prototype — DBE KAMA Cohort 1.",
+        ],
+    )
+    stored = f"doc_seed_{uuid.uuid4().hex[:12]}.pdf"
+    (UPLOAD_DIR / stored).write_bytes(encrypt_bytes(data))
+    doc = SmeDocument(
+        sme_id=sme.id,
+        uploaded_by=uploader.id,
+        doc_category=doc_category,
+        original_name=f"synthetic_{doc_category}_{period or 'demo'}.pdf",
+        stored_name=stored,
+        mime="application/pdf",
+        size=len(data),
+        sha256=hashlib.sha256(data).hexdigest(),
+        period=period,
+        stated_amount=stated_amount,
+        doc_date=_date.fromisoformat(doc_date_str) if doc_date_str else None,
+        issuer_name="Synthetic demo issuer (not a real institution)",
+        source_type="uploaded",
+        verification_status=status,
+        checks=checks or [],
+        verification_note=note,
+        verified_by=reviewed_by.id if reviewed_by else None,
+        verified_at=datetime.now(timezone.utc) - timedelta(days=days_ago) if reviewed_by else None,
+        request_id=request_id,
+        created_at=datetime.now(timezone.utc) - timedelta(days=days_ago + 1),
+    )
+    db.add(doc)
+    db.flush()
+    return doc
+
+
+def seed_privacy_demo(db: Session) -> bool:
+    """Idempotently seed institutions, demo consents, encrypted documents and access logs."""
+    if db.scalar(select(Institution).limit(1)) is not None:
+        return False
+    admin = db.scalar(select(User).where(User.email == "admin@birhan.et"))
+    credit = db.scalar(select(User).where(User.email == "credit@birhan.et"))
+    monitoring = db.scalar(select(User).where(User.email == "monitoring@birhan.et"))
+    fi = db.scalar(select(User).where(User.email == "fi@birhan.et"))
+    selam_u = db.scalar(select(User).where(User.email == "selam@birhan.et"))
+    tesfaye_u = db.scalar(select(User).where(User.email == "tesfaye@birhan.et"))
+    tigist_u = db.scalar(select(User).where(User.email == "tigist@birhan.et"))
+    if admin is None or credit is None or selam_u is None:
+        return False
+
+    dbe = Institution(name="Development Bank of Ethiopia", kind="development_bank", description="National development bank; reviews SME credit assessments and monitors financed projects.", contact_email="sme-window@dbe.example", is_active=True)
+    pbank = Institution(name="Partner Bank (illustrative)", kind="commercial_bank", description="Illustrative partner commercial bank in the Birhan prototype. No live data connection.", is_active=True)
+    pmfi = Institution(name="Partner MFI (illustrative)", kind="mfi", description="Illustrative microfinance partner for digital-merchant working capital. No live data connection.", is_active=True)
+    db.add_all([dbe, pbank, pmfi])
+    db.flush()
+    if fi is not None and fi.institution_id is None:
+        fi.institution_id = dbe.id
+    for u in (credit, monitoring, admin):
+        if u is not None and u.institution_id is None:
+            u.institution_id = dbe.id
+
+    smes = db.scalars(select(SME)).all()
+    for s in smes:
+        has_core = db.scalar(select(ConsentGrant).where(ConsentGrant.sme_id == s.id, ConsentGrant.purpose == "credit_assessment"))
+        if has_core is None:
+            for key in ("credit_assessment", "project_monitoring"):
+                p = PURPOSE_MAP[key]
+                db.add(ConsentGrant(sme_id=s.id, purpose=key, categories=list(p["categories"]), status="granted", is_optional=False, statement_version=STATEMENT_VERSION, granted_by_id=s.user_id or admin.id, granted_at=(s.consent_given_at or datetime.now(timezone.utc))))
+
+    by_name = {s.business_name: s for s in smes}
+    selam = by_name.get("Selam Coffee Roastery & Export")
+    tesfaye = by_name.get("Kebede Metal Works & Fabrication")
+    tigist = by_name.get("Abera Textiles & Tailoring")
+    now = datetime.now(timezone.utc)
+
+    def grant(sme: SME, purpose: str, inst: Institution | None, categories: list[str], *, status: str = "granted", days_ago: int = 5, withdrawn_days_ago: int | None = None, note: str | None = None) -> ConsentGrant:
+        g = ConsentGrant(
+            sme_id=sme.id,
+            purpose=purpose,
+            institution_id=inst.id if inst else None,
+            institution_name=inst.name if inst else None,
+            categories=categories,
+            status=status,
+            is_optional=True,
+            statement_version=STATEMENT_VERSION,
+            note=note,
+            granted_by_id=sme.user_id or admin.id,
+            granted_at=now - timedelta(days=days_ago),
+            withdrawn_at=now - timedelta(days=withdrawn_days_ago) if withdrawn_days_ago is not None else None,
+            withdrawn_by_id=(sme.user_id or admin.id) if status == "withdrawn" else None,
+        )
+        db.add(g)
+        db.flush()
+        return g
+
+    if selam is not None:
+        grant(selam, "share_with_institution", dbe, ["business_profile", "financial_records", "bank_statements", "sales_receipts_invoices", "business_licence", "tax_documents"], days_ago=6, note="For the DBE Agri-Value Chain Finance application.")
+        grant(selam, "share_with_institution", pbank, ["business_profile", "financial_records", "sales_receipts_invoices"], days_ago=4, note="Working-capital application.")
+        grant(selam, "share_with_institution", pmfi, ["business_profile", "financial_records"], status="withdrawn", days_ago=20, withdrawn_days_ago=9, note="Withdrawn after choosing a different product.")
+        grant(selam, "tax_document_use", None, ["tax_documents"], days_ago=7, note="Optional use of a voluntarily uploaded TIN certificate as supporting evidence.")
+        grant(selam, "identity_verification", None, ["identity_fayda"], days_ago=7, note="Fayda check requested; no live Fayda connection exists in this prototype.")
+    if tesfaye is not None:
+        grant(tesfaye, "share_with_institution", dbe, ["business_profile", "financial_records", "bank_statements"], days_ago=12)
+    if tigist is not None:
+        grant(tigist, "share_with_institution", dbe, ["business_profile", "financial_records", "mobile_money_records"], days_ago=3)
+
+    # Documents for the named demo SMEs (synthetic, clearly labelled, encrypted at rest).
+    if selam is not None:
+        recs = sorted([r for r in selam.financials if r.source == "bank_statement"], key=lambda r: r.period)
+        for r in recs[-3:]:
+            _seed_doc(
+                db, selam, selam_u or admin, doc_category="bank_statement", title="Bank statement summary", period=r.period,
+                stated_amount=round(r.revenue, 0), status="document_supported", reviewed_by=credit,
+                note="Received and reviewed against declared revenue. Not independently confirmed by the bank (no live bank integration).",
+                doc_date_str=f"{r.period}-28", days_ago=6,
+            )
+        _seed_doc(
+            db, selam, selam_u or admin, doc_category="registration_document", title="TIN certificate", period=None,
+            stated_amount=None, status="document_supported", reviewed_by=credit,
+            note="Reviewed as supporting identity evidence. Birhan does not file this with tax authorities.", doc_date_str="2024-03-12", days_ago=15,
+        )
+        _seed_doc(
+            db, selam, selam_u or admin, doc_category="business_licence", title="Business licence", period=None,
+            stated_amount=None, status="document_supported", reviewed_by=credit, note="Licence number matched the profile record.", doc_date_str="2023-01-15", days_ago=16,
+        )
+    if tesfaye is not None:
+        recs = sorted([r for r in tesfaye.financials if r.source == "bank_statement"], key=lambda r: r.period)
+        if recs:
+            _seed_doc(
+                db, tesfaye, tesfaye_u or admin, doc_category="bank_statement", title="Bank statement summary", period=recs[-1].period,
+                stated_amount=round(recs[-1].revenue * 0.6, 0), status="needs_review", reviewed_by=credit,
+                note="Stated statement total is materially lower than declared revenue; officer to ask for the full statement.",
+                doc_date_str=f"{recs[-1].period}-27", days_ago=4,
+                checks=[{"code": "statement_amount_mismatch", "severity": "high", "message": "Bank statement total differs from declared revenue by more than 20%."}],
+            )
+        _seed_doc(
+            db, tesfaye, tesfaye_u or admin, doc_category="expense_record", title="Supplier invoice — untouched steel sheets", period=None,
+            stated_amount=412_500, status="self_reported", note=None, doc_date_str="2026-01-18", days_ago=3,
+        )
+    if tigist is not None:
+        recs = sorted([r for r in tigist.financials if r.source == "mobile_money"], key=lambda r: r.period)
+        req = DocumentRequest(
+            sme_id=tigist.id, requested_by=credit.id, category="mobile_money_statement",
+            period=recs[-1].period if recs else None,
+            message="Please upload the latest 3 months of mobile-money statements to support your declared sales.",
+            status="open", created_at=now - timedelta(days=2),
+        )
+        db.add(req)
+        db.flush()
+        for r in recs[-2:]:
+            _seed_doc(
+                db, tigist, tigist_u or admin, doc_category="mobile_money_statement", title="Mobile-money summary", period=r.period,
+                stated_amount=round(r.revenue, 0), status="document_supported", reviewed_by=credit,
+                note="Reviewed against declared revenue; not independently confirmed by the mobile-money provider.",
+                doc_date_str=f"{r.period}-28", days_ago=5,
+            )
+        _seed_doc(
+            db, tigist, tigist_u or admin, doc_category="sales_receipt", title="School-uniform bulk sales receipt", period=None,
+            stated_amount=68_000, status="self_reported", note=None, doc_date_str=f"{recs[-1].period}-12" if recs else None, days_ago=1,
+        )
+
+    # Access / sharing audit trail samples for Selam.
+    if selam is not None:
+        def alog(actor: User, action: str, purpose: str, inst: Institution | None, *, resource_type: str, resource_id: str | None = None, days_ago: int = 1, detail: dict | None = None) -> None:
+            db.add(
+                DataAccessLog(
+                    sme_id=selam.id, actor_id=actor.id, actor_name=actor.full_name, actor_role=actor.role,
+                    actor_organization=actor.organization, institution_id=inst.id if inst else None,
+                    institution_name=inst.name if inst else actor.organization, action=action, resource_type=resource_type,
+                    resource_id=resource_id, purpose=purpose, detail=detail or {},
+                    created_at=now - timedelta(days=days_ago, hours=3),
+                )
+            )
+
+        alog(fi, "consent.granted", "share_with_institution", dbe, resource_type="consent", days_ago=6, detail={"categories": ["business_profile", "financial_records", "bank_statements"], "statement_version": STATEMENT_VERSION})
+        alog(credit, "profile.viewed", "credit_assessment", dbe, resource_type="profile", days_ago=5)
+        alog(credit, "financials.viewed", "credit_assessment", dbe, resource_type="financial_records", days_ago=5, detail={"months": len(selam.financials)})
+        alog(credit, "document.downloaded", "evidence_review", dbe, resource_type="document", resource_id="1", days_ago=4, detail={"doc_category": "bank_statement", "role": "credit_officer"})
+        alog(credit, "credit.assessment_run", "credit_assessment", dbe, resource_type="credit_assessment", days_ago=4, detail={"requested_amount": 1_200_000})
+        alog(fi, "profile.viewed", "financing_partner", dbe, resource_type="profile", days_ago=2, detail={"role": "fi_partner", "note": "Viewed under explicit sharing consent."})
+        alog(fi, "financials.viewed", "financing_partner", dbe, resource_type="financial_records", days_ago=2, detail={"role": "fi_partner"})
+
+    db.commit()
+    return True
+
+
 def seed_if_empty() -> bool:
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         if db.scalar(select(User).limit(1)) is not None:
+            seed_privacy_demo(db)
             return False
         seed_all(db)
+        seed_privacy_demo(db)
         return True
     finally:
         db.close()

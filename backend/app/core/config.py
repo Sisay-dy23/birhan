@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     upload_dir: str = str(BASE_DIR / "uploads")
     artifact_dir: str = str(BASE_DIR / "artifacts")
     max_upload_bytes: int = 8 * 1024 * 1024
+    # Dedicated key for field-level and document encryption when set.
+    # If empty, a key is derived from jwt_secret (development default).
+    field_encryption_key: str = ""
+    # Public privacy-policy statement version recorded against each consent.
+    consent_statement_version: str = "2026-12"
     demo_seed: bool = True
     # API documentation can be disabled in hardened production deployments.
     docs_enabled: bool = True

@@ -15,6 +15,8 @@ import ProjectDetail from './pages/ProjectDetail'
 import Alerts from './pages/Alerts'
 import Analytics from './pages/Analytics'
 import Admin from './pages/Admin'
+import TrustCenter from './pages/TrustCenter'
+import Verification from './pages/Verification'
 
 function Protected({ children, roles }: { children: JSX.Element; roles?: string[] }) {
   const { user, loading } = useAuth()
@@ -34,6 +36,9 @@ export default function App() {
         <Route index element={<Navigate to="/app/dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="profile" element={<Protected roles={['sme']}><SmeProfile /></Protected>} />
+        <Route path="trust" element={<TrustCenter />} />
+        <Route path="verification" element={<Protected roles={['admin', 'credit_officer']}><Verification /></Protected>} />
+        <Route path="verification/:id" element={<Protected roles={['admin', 'credit_officer']}><Verification /></Protected>} />
         <Route path="smes" element={<Protected roles={['admin', 'credit_officer', 'monitoring_officer', 'fi_partner']}><SmesList /></Protected>} />
         <Route path="smes/:id" element={<Protected roles={['admin', 'credit_officer', 'monitoring_officer', 'fi_partner']}><SmeProfile /></Protected>} />
         <Route path="credit" element={<Credit />} />

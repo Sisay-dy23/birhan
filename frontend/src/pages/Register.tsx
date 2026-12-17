@@ -103,6 +103,9 @@ export default function Register() {
               <input type="checkbox" checked={assisted} onChange={(e) => setAssisted(e.target.checked)} className="mt-1 accent-birhan-800" />
               <span>This registration is being completed with the help of a business development officer or agent (assisted registration).</span>
             </label>
+            <p className="text-xs leading-relaxed text-slate-500">
+              By creating an account you consent to Birhan processing your business profile and monthly financial records for credit assessment and project monitoring (required core processing). Optional evidence — bank statements, mobile-money records, licences and tax documents — is never required to use Birhan. You decide in the Trust &amp; Privacy Center whether to share information with any financing institution. Birhan does not determine tax liability, does not file with tax authorities, and cannot promise that information is immune from lawful disclosure.
+            </p>
             <button className="btn-gold w-full py-2.5" disabled={busy}>{busy ? 'Creating account…' : <>Create account <Icon name="arrow" /></>}</button>
             <p className="text-center text-sm text-slate-500">
               Already registered? <Link to="/login" className="link">Sign in</Link>
