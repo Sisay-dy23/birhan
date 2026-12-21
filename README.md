@@ -1,6 +1,5 @@
 # Birhan (ብርሃን) — SME Financing Intelligence Platform for Ethiopia
 
-**DBE KAMA Cohort 1 · Competition-ready functional prototype**
 
 Birhan (“light”) connects the entire SME financing lifecycle in one platform:
 
